@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiscoveriesbyDylan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0810;
+    --paper: #f0edf7;
+    --purple: #6b2fa0;
+    --purple-light: #9b5fd4;
+    --purple-dim: #7c4ab8;
+    --purple-glow: rgba(107,47,160,0.18);
+    --dust: #7a7090;
+    --cream: #e8e3f0;
+    --dark-surface: #0d0b12;
+    --dark-card: #141020;
+    --dark-mid: #1a1528;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark-surface);
+    color: var(--paper);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    padding: 72px 60px 56px;
+    border-bottom: 1px solid rgba(107,47,160,0.3);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 75% 40%, rgba(107,47,160,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, rgba(107,47,160,0.07) 0%, transparent 45%);
+    pointer-events: none;
+  }
+
+  /* subtle grain overlay */
+  header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .site-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4.5vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-title span {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.36em;
+    font-weight: 300;
+    color: var(--purple-light);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .header-right {
+    text-align: right;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header-links {
+    display: flex;
+    gap: 20px;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+
+  .header-links a {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dust);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: color 0.25s, border-color 0.25s;
+  }
+
+  .header-links a:hover {
+    color: var(--purple-light);
+    border-color: var(--purple-light);
+  }
+
+  .header-camera {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.62rem;
+    color: rgba(122,112,144,0.6);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── PURPLE RULE ── */
+  .rule {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), transparent);
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    padding: 0 60px;
+    background: rgba(13,11,18,0.97);
+    border-bottom: 1px solid rgba(107,47,160,0.2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--dust);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 22px 26px;
+    cursor: pointer;
+    white-space: nowrap;
+    position: relative;
+    transition: color 0.25s;
+  }
+
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 2px;
+    background: var(--purple-light);
+    transition: width 0.3s;
+  }
+
+  .tab-btn:hover { color: var(--paper); }
+  .tab-btn:hover::after { width: 35%; }
+  .tab-btn.active { color: var(--purple-light); }
+  .tab-btn.active::after { width: 100%; }
+
+  /* ── PANELS ── */
+  .tab-panel { display: none; padding: 64px 60px; animation: fadeUp 0.35s ease; }
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--purple-light);
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.7rem, 3vw, 2.6rem);
+    font-weight: 400;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .section-intro {
+    font-style: italic;
+    color: var(--dust);
+    font-size: 1rem;
+    max-width: 580px;
+    margin-bottom: 52px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid rgba(107,47,160,0.15);
+  }
+
+  /* ── SPECIES GRID ── */
+  .species-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 3px;
+    margin-bottom: 60px;
+  }
+
+  .species-card {
+    position: relative;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--dark-card);
+  }
+
+  .species-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.65s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s;
+    filter: saturate(0.8) brightness(0.95);
+  }
+
+  .species-card:hover img {
+    transform: scale(1.06);
+    filter: saturate(1.05) brightness(1.0);
+  }
+
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,5,15,0.95) 0%, rgba(8,5,15,0.25) 50%, transparent 75%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 26px;
+    transition: background 0.4s;
+  }
+
+  .species-card:hover .card-overlay {
+    background: linear-gradient(to top, rgba(8,5,15,0.98) 0%, rgba(8,5,15,0.55) 60%, rgba(107,47,160,0.08) 85%);
+  }
+
+  /* purple shimmer on hover */
+  .species-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(107,47,160,0.15) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .species-card:hover::before { opacity: 1; }
+
+  .card-common {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 3px;
+    position: relative; z-index: 2;
+  }
+
+  .card-scientific {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.82rem;
+    color: var(--purple-light);
+    margin-bottom: 10px;
+    position: relative; z-index: 2;
+    transform: color 0.3s;
+  }
+
+
+  .species-card:hover .card-scientific {
+    color:#ffffff;
+  }
+
+  .card-peek {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    color: var(--dust);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s, transform 0.3s;
+    position: relative; z-index: 2;
+  }
+
+  .species-card:hover .card-peek { opacity: 1; transform: translateY(0); }
+
+  /* ── PLACEHOLDER CARD ── */
+  .img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #100e1a 0%, #1a1528 100%);
+    gap: 10px;
+  }
+
+  .ph-icon { font-size: 2.2rem; opacity: 0.2; }
+
+  .ph-text {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    color: rgba(107,47,160,0.5);
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0 20px;
+    line-height: 1.8;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(5,3,10,0.96);
+    z-index: 1000;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .modal {
+    background: var(--dark-mid);
+    max-width: 880px;
+    width: 100%;
+    border: 1px solid rgba(107,47,160,0.25);
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute; top: 18px; right: 18px;
+    background: rgba(13,11,18,0.9);
+    border: 1px solid rgba(107,47,160,0.35);
+    color: var(--purple-light);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    padding: 7px 15px;
+    cursor: pointer; z-index: 10;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover { background: rgba(107,47,160,0.2); }
+
+  .modal-image {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .modal-body { padding: 40px; }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(107,47,160,0.15);
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .modal-title-block .common {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem; font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .modal-title-block .scientific {
+    font-style: italic;
+    color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  .modal-badge {
+    background: rgba(107,47,160,0.12);
+    border: 1px solid rgba(107,47,160,0.35);
+    padding: 7px 16px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--purple-light);
+    text-transform: uppercase;
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+
+  /* Simplified 3-field strip */
+  .field-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid rgba(107,47,160,0.15);
+    margin-bottom: 32px;
+  }
+
+  .field-cell {
+    padding: 18px 22px;
+    border-right: 1px solid rgba(107,47,160,0.1);
+  }
+
+  .field-cell:last-child { border-right: none; }
+
+  .field-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.56rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dust);
+    margin-bottom: 7px;
+  }
+
+  .field-value {
+    font-size: 0.92rem;
+    color: var(--paper);
+    line-height: 1.5;
+  }
+
+  /* Species notes */
+  .species-notes h3 {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--purple-light);
+    margin-bottom: 16px;
+  }
+
+  .species-notes p {
+    font-size: 0.93rem;
+    color: rgba(240,237,247,0.72);
+    line-height: 1.85;
+    margin-bottom: 14px;
+  }
+
+  .species-notes p:last-child { margin-bottom: 0; }
+
+  .print-btn {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 13px 30px;
+    background: transparent;
+    border: 1px solid var(--purple);
+    color: var(--purple-light);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.67rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.25s, color 0.25s;
+    cursor: pointer;
+  }
+
+  .print-btn:hover {
+    background: var(--purple);
+    color: var(--paper);
+  }
+
+  /* ── ABOUT PANEL ── */
+  .about-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 80px;
+    max-width: 860px;
+  }
+
+  .about-text p {
+    color: rgba(240,237,247,0.72);
+    font-size: 0.97rem;
+    line-height: 1.95;
+    margin-bottom: 18px;
+  }
+
+  .about-text p em {
+    color: var(--purple-light);
+    font-style: italic;
+  }
+
+  .gear-table { width: 100%; border-collapse: collapse; }
+
+  .gear-table tr {
+    border-bottom: 1px solid rgba(107,47,160,0.1);
+  }
+
+  .gear-table tr:last-child { border-bottom: none; }
+
+  .gear-table td {
+    padding: 13px 0;
+    font-size: 0.88rem;
+    vertical-align: top;
+  }
+
+  .gear-table td:first-child {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dust);
+    width: 110px;
+    padding-right: 20px;
+    padding-top: 15px;
+  }
+
+  .gear-table td:last-child { color: var(--paper); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 36px 60px;
+    border-top: 1px solid rgba(107,47,160,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap; gap: 16px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--dust);
+  }
+
+  footer a {
+    color: var(--purple-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  footer a:hover { color: var(--purple-light); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    header { padding: 48px 24px 36px; flex-direction: column; gap: 24px; align-items: flex-start; }
+    nav { padding: 0 10px; }
+    .tab-panel { padding: 40px 24px; }
+    .field-strip { grid-template-columns: 1fr; }
+    .field-cell { border-right: none; border-bottom: 1px solid rgba(107,47,160,0.1); }
+    .field-cell:last-child { border-bottom: none; }
+    .about-layout { grid-template-columns: 1fr; gap: 40px; }
+    footer { padding: 28px 24px; flex-direction: column; align-items: flex-start; }
+    .modal-body { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="site-title">
+    <span>Wildlife Photography</span>
+    DiscoveriesbyDylan
+  </div>
+  <div class="header-right">
+    <div class="header-links">
+      <a href="https://www.instagram.com/discoveriesbydylan/" target="_blank">Instagram</a>
+      <a href="https://www.linkedin.com/in/dylan-ashton/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</header>
+
+<div class="rule"></div>
+
+<!-- NAV -->
+<nav>
+  <button class="tab-btn active" onclick="switchTab('wading-birds', this)">Wading Birds</button>
+  <button class="tab-btn" onclick="switchTab('raptors', this)">Raptors</button>
+  <button class="tab-btn" onclick="switchTab('waterfowl', this)">Waterfowl</button>
+  <button class="tab-btn" onclick="switchTab('perching-birds', this)">Perching Birds</button>
+  <button class="tab-btn" onclick="switchTab('mammals', this)">Mammals</button>
+  <button class="tab-btn" onclick="switchTab('about', this)">About</button>
+</nav>
+
+<!-- ══ WADING BIRDS ══ -->
+<div id="tab-wading-birds" class="tab-panel active">
+  <h2 class="section-title">Wading Birds</h2>
+  <p class="section-intro">Found along the shallow edges of marshes, wetlands, and slow-moving waterways, wading birds are patient and precise hunters adapted to aquatic environments.</p>
+  <div class="species-grid">
+
+    <div class="species-card" onclick="openModal('anhinga')">
+      <img src="anhinga_FINAL.JPG" alt="Anhinga with fish in its mouth">
+      <div class="card-overlay">
+        <div class="card-common">Anhinga</div>
+        <div class="card-scientific">Anhinga anhinga</div>
+        <div class="card-peek">Silver Springs State Park, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('great-blue-heron')">
+      <img src="great_blue_heron_FINAL.JPG" alt="Great Blue Heron in flight">
+      <div class="card-overlay">
+        <div class="card-common">Great Blue Heron</div>
+        <div class="card-scientific">Ardea herodias</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('great-egret')">
+      <img src="great_egret_FINAL.JPG" alt="Great Egret in flight">
+      <div class="card-overlay">
+        <div class="card-common">Great Egret</div>
+        <div class="card-scientific">Ardea alba</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('white-ibis')">
+      <img src="white_ibis_FINAL.JPG" alt="White Ibis walking">
+      <div class="card-overlay">
+        <div class="card-common">White Ibis</div>
+        <div class="card-scientific">Eudocimus albus</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('wood-stork')">
+      <img src="wood_stork_CROPV1.JPG" alt="Wood Stork on by the water">
+      <div class="card-overlay">
+        <div class="card-common">Wood Stork</div>
+        <div class="card-scientific">Mycteria americana</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('cormorant')">
+      <img src="double-crested_cormorant_FINAL.JPG" alt="Double-Crested Cormorant in a nest">
+      <div class="card-overlay">
+        <div class="card-common">Double-Crested Cormorant</div>
+        <div class="card-scientific">Nannopterum auritum</div>
+        <div class="card-peek">Silver Springs State Park, FL · February 2026</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RAPTORS ══ -->
+<div id="tab-raptors" class="tab-panel">
+  <h2 class="section-title">Raptors</h2>
+  <p class="section-intro">From open skies to woodland edges and shorelines, raptors are apex predators equipped with keen eyesight and powerful talons to hunt with speed and precision.</p>
+  <div class="species-grid">
+
+    <div class="species-card" onclick="openModal('osprey')">
+      <img src="osprey_FINAL.JPG" alt="Osprey in a tree looking at camera">
+      <div class="card-overlay">
+        <div class="card-common">Osprey</div>
+        <div class="card-scientific">Pandion haliaetus</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('bald-eagle')">
+      <img src="bald_eagle_FINAL.JPG" alt="Bald Eagle overhead">
+      <div class="card-overlay">
+        <div class="card-common">Bald Eagle</div>
+        <div class="card-scientific">Haliaeetus leucocephalus</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('red-tailed-hawk')">
+      <img src="red-tailed_hawk_CROP.jpg" alt="Red-tailed Hawk overhead">
+      <div class="card-overlay">
+        <div class="card-common">Red-Tailed Hawk</div>
+        <div class="card-scientific">Buteo jamaicensis</div>
+        <div class="card-peek">Penfield, NY · April 2026</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WATERFOWL ══ -->
+<div id="tab-waterfowl" class="tab-panel">
+  <h2 class="section-title">Waterfowl</h2>
+  <p class="section-intro">Waterfowl inhabit ponds, lakes, marshes, and coastal waterways, where strong swimming ability and seasonal migration patterns allow them to thrive in both freshwater and saltwater environments.</p>
+  <div class="species-grid">
+
+    <div class="species-card" onclick="openModal('mallard')">
+      <img src="mallard_land_FINAL.jpg" alt="Mallard walking in grass">
+      <div class="card-overlay">
+        <div class="card-common">Mallard</div>
+        <div class="card-scientific">Anas platyrhynchos</div>
+        <div class="card-peek">Painted Post, NY · April 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('mute-swan')">
+      <img src="mute_swan_FINAL.jpg" alt="Two Mute Swan Fighting for territory">
+      <div class="card-overlay">
+        <div class="card-common">Mute Swan</div>
+        <div class="card-scientific">Cygnus olor</div>
+        <div class="card-peek">Braddock Bay, NY · April 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('trumpeter-swan')">
+      <img src="trumpeter_swan_FINAL.JPG" alt="Trumpeter Swan while looking for food">
+      <div class="card-overlay">
+        <div class="card-common">Trumpeter Swan</div>
+        <div class="card-scientific">Cygnus buccinator</div>
+        <div class="card-peek">Iroquois NWR, NY · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('ring-billed_gull_breeding')">
+      <img src="ring-billed_gull_breeding_FINAL.JPG" alt="Portrait of a Ring-Billed Gull">
+      <div class="card-overlay">
+        <div class="card-common">Ring-Billed Gull</div>
+        <div class="card-scientific">Larus delawarensis</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('canada-goose')">
+      <img src="canada_goose_landing_FINAL.jpg" alt="Canada Goose landing">
+      <div class="card-overlay">
+        <div class="card-common">Canada Goose</div>
+        <div class="card-scientific">Branta canadensis</div>
+        <div class="card-peek">Iroquois NWR, NY · February 2026</div>
+      </div>
+    </div>
+
+      <div class="species-card" onclick="openModal('black-bellied_whistling_duck')">
+      <img src="black-bellied_whistling_duck_FINAL.JPG" alt="Black-Bellied Whistling Duck standing in grass">
+      <div class="card-overlay">
+        <div class="card-common">Black-Bellied Whistling Duck</div>
+        <div class="card-scientific">Dendrocygna autumnalis</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PERCHING BIRDS ══ -->
+<div id="tab-perching-birds" class="tab-panel">
+  <h2 class="section-title">Perching Birds</h2>
+  <p class="section-intro">Woodland and field birds occupy a wide range of habitats, from forest interiors and woodland edges to open meadows and suburban green spaces. Their diverse bill shapes and plumage reflect specialized adaptations to their local food sources and environments.</p>
+  <div class="species-grid">
+  
+    <div class="species-card" onclick="openModal('northern-cardinal')">
+      <img src="northern_cardinal_FINAL.JPG" alt="Northern Cardinal on a branch">
+      <div class="card-overlay">
+        <div class="card-common">Northern Cardinal</div>
+        <div class="card-scientific">Cardinalis cardinalis</div>
+        <div class="card-peek">Penfield, NY · March 2026</div>
+      </div>
+    </div>
+    
+    <div class="species-card" onclick="openModal('eurasian-dove')">
+      <img src="eurasian_collared_dove_FINAL.JPG" alt="Eurasian-Collared Dove on a rail during Golden Hour">
+      <div class="card-overlay">
+        <div class="card-common">Eurasian Collared-Dove</div>
+        <div class="card-scientific">Streptopelia decaocto</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('boat-tailed_grackle')">
+      <img src="boat-tailed_grackle_FINAL.jpg" alt="Boat-tailed Grackle in a tree.">
+      <div class="card-overlay">
+        <div class="card-common">Boat-tailed Grackle</div>
+        <div class="card-scientific">Quiscalus major</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('downy-woodpecker')">
+      <img src="downy_woodpecker_FINAL.JPG" alt="Downy Woodpecker in a tree.">
+      <div class="card-overlay">
+        <div class="card-common">Downy Woodpecker</div>
+        <div class="card-scientific">Dryobates pubescens</div>
+        <div class="card-peek">Penfield, NY · March 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('red-winged_blackbird')">
+      <img src="red-winged_blackbird_COPY.jpg" alt="Red-bellied Blackbird on a branch">
+      <div class="card-overlay">
+        <div class="card-common">Red-winged Blackbird</div>
+        <div class="card-scientific">Agelaius phoeniceus</div>
+        <div class="card-peek">Penfield, NY · April 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('american-crow')">
+      <img src="american_crow_FINAL.JPG" alt="American Crow walking">
+      <div class="card-overlay">
+        <div class="card-common">American Crow</div>
+        <div class="card-scientific">Corvus brachyrhynchos</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAMMALS ══ -->
+<div id="tab-mammals" class="tab-panel">
+  <h2 class="section-title">Mammals</h2>
+  <p class="section-intro">Terrestrial mammals inhabit forests, woodland edges, and open fields, relying on keen senses and specialized behaviors to navigate and survive their surrounding environment.</p>
+  <div class="species-grid">
+
+    <div class="species-card" onclick="openModal('rhesus-macaque')">
+      <img src="rhesus_macaque_FINAL.JPG" alt="Rhesus Macaque sitting in a tree">
+      <div class="card-overlay">
+        <div class="card-common">Rhesus Macaque</div>
+        <div class="card-scientific">Macaca mulatta</div>
+        <div class="card-peek">Silver Springs State Park, FL · February 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('squirrel')">
+      <img src="eastern_gray_squirel_FINAL.jpg" alt="Eastern Gray Squirrel lounging in a tree">
+      <div class="card-overlay">
+        <div class="card-common">Eastern Gray Squirrel</div>
+        <div class="card-scientific">Sciurus carolinensis</div>
+        <div class="card-peek">Penfield, NY · April 2026</div>
+      </div>
+    </div>
+
+    <div class="species-card" onclick="openModal('alligator')">
+      <img src="alligator_FINAL.JPG" alt="Alligator sun bathing on the sands">
+      <div class="card-overlay">
+        <div class="card-common">American Alligator</div>
+        <div class="card-scientific">Alligator mississippiensis</div>
+        <div class="card-peek">The Villages, FL · February 2026</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<div id="tab-about" class="tab-panel">
+  <h2 class="section-title">About</h2>
+
+  <div class="about-layout">
+    <div class="about-text">
+      <p>Beginner photographer from upstate New York. No agenda — just sharing my discoveries.</p>
+      <p>If something catches your eye, contact me discoveriesbydylan@gmail.com or through Instagram or LinkedIn.</p>
+    </div>
+
+    <div>
+      <div class="section-label" style="margin-bottom: 20px;">Camera Kit</div>
+      <table class="gear-table">
+        <tr><td>Body</td><td>Canon EOS R50</td></tr>
+        <tr><td>Lens</td><td>Canon 100-400mm + 18-45mm </td></tr>
+        <tr><td>Storage</td><td>Sandisk 128 GB</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>© DiscoveriesbyDylan — Wildlife Photography</div>
+  <div style="display:flex; gap:28px;">
+    <a href="https://www.instagram.com/discoveriesbydylan/" target="_blank">Instagram</a>
+    <a href="https://www.linkedin.com/in/dylan-ashton/" target="_blank">LinkedIn</a>
+  </div>
+</footer>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeOnOverlay(event)">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕ Close</button>
+    <img class="modal-image" id="modal-img" src="" alt="" onerror="this.style.display='none'">
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ── TAB SWITCHING ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── SPECIES DATA ──
+// To add your photos: set image: 'yourfilename.jpg' and put the file in the same folder as this HTML.
+const species = {
+  anhinga: {
+    common: 'Anhinga',
+    scientific: 'Anhinga anhinga',
+    image: './anhinga_FINAL.JPG',
+    location: 'Silver Springs State Park, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap:'https://www.allaboutbirds.org/guide/Anhinga/overview',
+  },
+  'great-blue-heron': {
+    common: 'Great Blue Heron',
+    scientific: 'Ardea herodias',
+    image: './great_blue_heron_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Great_Blue_Heron/overview',
+  },
+    'great-egret': {
+    common: 'Great Egret',
+    scientific: 'Ardea alba',
+    image: './great_egret_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Great_Egret/overview',
+  },
+    'downy-woodpecker': {
+    common: 'Downy Woodpecker',
+    scientific: 'Dryobates pubescens',
+    image: './downy_woodpecker_FINAL.JPG',
+    location: 'Penfield, New York',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Downy_Woodpecker/overview',
+  },
+    'boat-tailed_grackle': {
+    common: 'Boat-tailed Grackle',
+    scientific: 'Quiscalus major',
+    image: './boat-tailed_grackle_FINAL.jpg',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Boat-tailed_Grackle/overview',
+  },
+    'wood-stork': {
+    common: 'Wood Stork',
+    scientific: 'Mycteria americana',
+    image: './wood_stork_CROPV1.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Wood_Stork/overview',
+  },
+  cormorant: {
+    common: 'Double-Crested Cormorant',
+    scientific: 'Nannopterum auritum',
+    image: './double-crested_cormorant_FINAL.JPG',
+    location: 'Silver Springs State Park, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Double-crested_Cormorant/overview',
+  },
+    'red-winged_blackbird': {
+    common: 'Red-winged Blackbird',
+    scientific: 'Agelaius phoeniceus',
+    image: './red-winged_blackbird_COPY.jpg',
+    location: 'Penfield, New York',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Red-winged_blackbird/overview',
+  },
+  osprey: {
+    common: 'Osprey',
+    scientific: 'Pandion haliaetus',
+    image: './osprey_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Osprey/overview',
+  },
+  'ring-billed_gull_breeding': {
+    common: 'Ring-Billed Gull',
+    scientific: 'Larus delawarensis',
+    image: './ring-billed_gull_breeding_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Ring-Billed_Gull/overview',
+  },
+  'bald-eagle': {
+    common: 'Bald Eagle',
+    scientific: 'Haliaeetus leucocephalus',
+    image: './bald_eagle_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Bald_Eagle/overview',
+  },
+  'red-tailed-hawk': {
+    common: 'Red-Tailed Hawk',
+    scientific: 'Buteo jamaicensis',
+    image: './red-tailed_hawk_CROP.jpg',
+    location: 'Penfield, NY',
+    date: 'April 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Red-Tailed_Hawk/overview',
+  },
+  mallard: {
+    common: 'Mallard',
+    scientific: 'Anas platyrhynchos',
+    image: './mallard_land_FINAL.jpg',
+    location: 'Painted Post, New York',
+    date: 'April 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Mallard/overview',
+  },
+  'trumpeter-swan': {
+    common: 'Trumpeter Swan',
+    scientific: 'Cygnus buccinator',
+    image: './trumpeter_swan_FINAL.JPG',
+    location: 'Iroquois NWR, New York',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Trumpeter_Swan/overview',
+  },
+  'canada-goose': {
+    common: 'Canada Goose',
+    scientific: 'Branta canadensis',
+    image: './canada_goose_landing_FINAL.jpg',
+    location: 'Iroquois NWR, New York',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Canada_Goose/overview',
+  },
+  'eurasian-dove': {
+    common: 'Eurasian Collared-Dove',
+    scientific: 'Streptopelia decaocto',
+    image: './eurasian_collared_dove_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Eurasian-Collared_Dove/overview',
+  },
+  'american-crow': {
+    common: 'American Crow',
+    scientific: 'Corvus brachyrhynchos',
+    image: './american_crow_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/American_Crow/overview',
+  },
+    'mute-swan': {
+    common: 'Mute Swan',
+    scientific: 'Cygnus olor',
+    image: './mute_swan_FINAL.jpg',
+    location: 'Braddock Bay, New York',
+    date: 'April 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Mute_Swan/overview',
+  },
+  'black-bellied_whistling_duck': {
+    common: 'Black-Bellied Whistling Duck',
+    scientific: 'Dendrocygna autumnalis',
+    image: './black-bellied_whistling_duck_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Black-Bellied_Whistling-Duck/overview',
+  },
+    'northern-cardinal': {
+    common: 'Northern Cardinal',
+    scientific: 'Cardinalis cardinalis',
+    image: './northern_cardinal_FINAL.JPG',
+    location: 'Penfield, New York',
+    date: 'March 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/Northern_Cardinal/overview',
+  },
+  squirrel: {
+    common: 'Eastern Gray Squirrel',
+    scientific: 'Sciurus carolinensis',
+    image: './eastern_gray_squirel_FINAL.jpg',
+    location: 'Penfield, New York',
+    date: 'March 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://kids.nationalgeographic.com/animals/mammals/facts/eastern-gray-squirrel',
+  },
+  alligator: {
+    common: 'American Alligator',
+    scientific: 'Alligator mississippiensis',
+    image: './alligator_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://kids.nationalgeographic.com/animals/reptiles/facts/american-alligator',
+  },
+    'rhesus-macaque': {
+    common: 'Rhesus Macaque',
+    scientific: 'Macaca mulatta',
+    image: './rhesus_macaque_FINAL.JPG',
+    location: 'Silver Springs State Park, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-rhesus-macaque/',
+  },
+  'white-ibis': {
+    common: 'White Ibis',
+    scientific: 'Eudocimus albus',
+    image: './white_ibis_FINAL.JPG',
+    location: 'The Villages, Florida',
+    date: 'February 2026',
+    lens: 'Canon 100-400mm',
+    rangeMap: 'https://www.allaboutbirds.org/guide/White_Ibis/overview',
+  }
+};
+
+function openModal(id) {
+  const s = species[id];
+  if (!s) return;
+
+  const img = document.getElementById('modal-img');
+  if (s.image) { img.src = s.image; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title-block">
+        <div class="common">${s.common}</div>
+        <div class="scientific">${s.scientific}</div>
+      </div>
+    </div>
+
+        <div style="margin-bottom: 20px;">
+      <button onclick="window.open('${s.image}', '_blank')" style="background:transparent; border:1px solid var(--purple); color:var(--purple-light); font-family:'Courier Prime',monospace; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; padding:10px 24px; cursor:pointer; transition:background 0.25s, color 0.25s;" onmouseover="this.style.background='var(--purple)';this.style.color='var(--paper)'" onmouseout="this.style.background='transparent';this.style.color='var(--purple-light)'">
+        ↗ View Full Image
+      </button>
+    </div>
+
+    <div class="field-strip">
+      <div class="field-cell">
+        <div class="field-label">Location</div>
+        <div class="field-value">${s.location}</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label">Date</div>
+        <div class="field-value">${s.date}</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label">Lens</div>
+        <div class="field-value">${s.lens}</div>
+      </div>
+    </div>
+
+    ${s.rangeMap ? `
+    <div style="margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(107,47,160,0.15);">
+      <div style="font-family:'Courier Prime',monospace; font-size:0.6rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--purple-light); margin-bottom:12px;">
+        More Information
+      </div>
+      <a href="${s.rangeMap}" target="_blank" style="display:inline-flex; align-items:center; gap:10px; background:rgba(107,47,160,0.08); border:1px solid rgba(107,47,160,0.25); padding:12px 20px; font-family:'Courier Prime',monospace; font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--purple-light); text-decoration:none; transition:background 0.25s;" onmouseover="this.style.background='rgba(107,47,160,0.2)'" onmouseout="this.style.background='rgba(107,47,160,0.08)'">
+        🗺 View Migration & More Information →
+      </a>
+    </div>` : ''}
+
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeOnOverlay(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
